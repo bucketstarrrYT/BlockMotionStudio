@@ -1,18 +1,23 @@
 # BlockMotion Studio
 
-This repository packages the BlockMotion Studio desktop app and Android camera tracker.
+BlockMotion Studio pairs a Windows desktop avatar app with an Android camera tracker.
+
+## Downloads
+
+**Download the latest PC and mobile installers from the [GitHub Releases page](https://github.com/bucketstarrrYT/BlockMotionStudio/releases/latest).**
+
+- **PC / Windows 64-bit:** `BlockMotion-Studio-PC-Windows-x64.exe`
+- **Mobile / Android:** `BlockMotion-Tracker-Android.apk`
+
+The two files are published as separate release assets. The latest release is refreshed automatically after successful Windows and Android builds on the `main` branch.
 
 ## Automated builds
 
-GitHub Actions builds two separate files on pushes to `main`:
-- Windows: `BlockMotion-Studio-Setup-1.0.0.exe`
-- Android: debug APK (`app-debug.apk`)
+The [Actions page](https://github.com/bucketstarrrYT/BlockMotionStudio/actions) shows build progress and downloadable workflow artifacts.
 
-Open the repository's **Actions** tab, select the latest successful run, and download the Windows and Android artifacts independently.
+## Important testing notes
 
-## Important
-
-The Android APK is a debug build for testing and sideloading, not a Play Store release. The Windows installer is an unsigned test installer. Test camera tracking and local Wi-Fi connectivity on your own devices before relying on it for recording.
+These are prototype builds, not fully device-tested production releases. The Windows installer is unsigned and may trigger a Windows SmartScreen warning. The Android APK is a debug build for sideloading, not a Play Store release. Camera tracking, local Wi-Fi connectivity, and avatar behavior should be tested on your devices.
 
 ## OBS
 
