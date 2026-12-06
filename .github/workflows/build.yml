@@ -1,4 +1,4 @@
-name: Build BlockMotion Studio installers
+name: Build and publish BlockMotion Studio
 
 on:
   push:
@@ -6,7 +6,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  actions: read
 
 jobs:
   windows-exe:
@@ -24,10 +25,16 @@ jobs:
         run: npm install
       - name: Build Windows installer
         run: npm run build && npx electron-builder --win nsis --publish never
+      - name: Give installer its download name
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem release -Filter *.exe | Select-Object -First 1
+          if (-not $installer) { throw "No Windows installer was produced" }
+          Move-Item $installer.FullName "release/BlockMotion-Studio-PC-Windows-x64.exe"
       - uses: actions/upload-artifact@v4
         with:
-          name: BlockMotion-Studio-Windows-EXE
-          path: release/*.exe
+          name: pc-windows-exe
+          path: release/BlockMotion-Studio-PC-Windows-x64.exe
           if-no-files-found: error
           retention-days: 30
 
@@ -71,9 +78,43 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          mkdir -p ../release
+          cp app/build/outputs/apk/debug/app-debug.apk ../release/BlockMotion-Tracker-Android.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: BlockMotion-Tracker-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: mobile-android-apk
+          path: release/BlockMotion-Tracker-Android.apk
           if-no-files-found: error
           retention-days: 30
+
+  publish-release:
+    name: Publish separate PC and mobile downloads
+    runs-on: ubuntu-latest
+    needs: [windows-exe, android-apk]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pc-windows-exe
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: mobile-android-apk
+          path: dist
+      - name: Publish GitHub Release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-downloads
+          name: Latest BlockMotion Studio Downloads
+          target_commitish: main
+          body: |
+            Separate downloads for PC and Android.
+
+            - PC: BlockMotion-Studio-PC-Windows-x64.exe
+            - Android: BlockMotion-Tracker-Android.apk
+
+            These are prototype builds. The Windows installer is unsigned and the Android APK is a debug build. Device testing is still required.
+          files: |
+            dist/BlockMotion-Studio-PC-Windows-x64.exe
+            dist/BlockMotion-Tracker-Android.apk
+          overwrite_files: true
+          make_latest: true
