@@ -28,7 +28,7 @@ def hand(d, side, active=False, mouse=False, offset=0):
     y = 469
     flip = side == "right"
     def mirror(poly_points):
-        return [(440-a, b) for a,b in poly_points] if flip else poly_points
+        return poly_points
     palm = [(x,y+34),(x+7,y+4),(x+26,y-12),(x+50,y-8),(x+66,y+14),(x+57,y+39),(x+15,y+41)]
     polygon(d, mirror(palm), "#EFC09C", "#754D40", 2)
     if active or mouse:
