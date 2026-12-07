@@ -94,8 +94,20 @@ void* create(obs_data_t*settings,obs_source_t*){
  auto*c=new(std::nothrow)Avatar();if(!c)return nullptr;
  int w=(int)obs_data_get_int(settings,"width");c->width=(uint32_t)(w<160?BASE_W:w);
  obs_enter_graphics();
- for(size_t i=0;i<files.size();++i){char*p=obs_module_file(files[i]);if(p){c->tex[i]=gs_texture_create_from_file(p);bfree(p);}}
+ for(size_t i=0;i<files.size();++i){
+  char*p=obs_module_file(files[i]);
+  if(!p){blog(LOG_ERROR,"Kodari Avatar: obs_module_file failed for '%s' (plugin data folder not found)",files[i]);continue;}
+  c->tex[i]=gs_texture_create_from_file(p);
+  if(c->tex[i]){
+   blog(LOG_INFO,"Kodari Avatar: loaded texture '%s' from '%s' (%u x %u)",files[i],p,gs_texture_get_width(c->tex[i]),gs_texture_get_height(c->tex[i]));
+  }else{
+   blog(LOG_ERROR,"Kodari Avatar: FAILED to load texture '%s' from '%s'",files[i],p);
+  }
+  bfree(p);
+ }
  obs_leave_graphics();
+ unsigned loaded=0;for(auto*t:c->tex)if(t)++loaded;
+ blog(loaded?LOG_INFO:LOG_ERROR,"Kodari Avatar: source created; %u of %zu pose textures loaded",loaded,files.size());
  {std::lock_guard<std::mutex> lock(lifecycleMutex);++sourceCount;}
  startHooks();
  return c;
@@ -112,9 +124,9 @@ void render(void*d,gs_effect_t*){
  auto*c=(Avatar*)d;if(!c)return;uint64_t t=nowMs();Pose p=getPose();size_t i=(size_t)p;
  if(p==Left)i=((t/115)%2)?LeftAlt:Left;
  if(p==Right)i=((t/115)%2)?RightAlt:Right;
- gs_texture_t*tex=c->tex[i];if(!tex)tex=c->tex[Idle];if(!tex)return;
- gs_effect_t*e=obs_get_base_effect(OBS_EFFECT_DEFAULT);if(!e)return;
- gs_eparam_t*image=gs_effect_get_param_by_name(e,"image");if(!image)return;
+ gs_texture_t*tex=c->tex[i];if(!tex)tex=c->tex[Idle];if(!tex){static bool warned=false;if(!warned){blog(LOG_ERROR,"Kodari Avatar: render skipped because no pose texture is loaded. Check plugin data/assets folder.");warned=true;}return;}
+ gs_effect_t*e=obs_get_base_effect(OBS_EFFECT_DEFAULT);if(!e){static bool warned=false;if(!warned){blog(LOG_ERROR,"Kodari Avatar: OBS default draw effect is unavailable.");warned=true;}return;}
+ gs_eparam_t*image=gs_effect_get_param_by_name(e,"image");if(!image){static bool warned=false;if(!warned){blog(LOG_ERROR,"Kodari Avatar: OBS default draw effect has no 'image' parameter.");warned=true;}return;}
  float bob=p==Idle?(float)(std::sin((double)t/420.0)*2.3):0.0f;
  gs_blend_state_push();gs_blend_function(GS_BLEND_SRCALPHA,GS_BLEND_INVSRCALPHA);
  gs_effect_set_texture(image,tex);gs_matrix_push();if(std::abs(bob)>0.01f)gs_matrix_translate3f(0,bob,0);
