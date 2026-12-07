@@ -12,7 +12,7 @@ A native Windows x64 OBS input source based on the supplied Roblox avatar. It re
 - Global input hooks are active only while at least one Kodari Avatar source instance exists.
 - Input handling uses short-lived activity timers only. It does not save, display, transmit, or log typed text or key names.
 
-## Install on Windows (OBS 33+ / current plugin layout)
+## Install on Windows (current OBS plugin layout)
 
 1. Close OBS Studio completely.
 2. Extract the release ZIP.
@@ -22,10 +22,8 @@ A native Windows x64 OBS input source based on the supplied Roblox avatar. It re
 
    The resulting files must include:
 
-   - `%ProgramData%\obs-studio\plugins\kodari-avatar\kodari-avatar.dll`
+   - `%ProgramData%\obs-studio\plugins\kodari-avatar\bin\64bit\kodari-avatar.dll`
    - `%ProgramData%\obs-studio\plugins\kodari-avatar\data\assets\*.png`
-
-   A `bin\64bit` compatibility copy is also included for older OBS releases.
 
 4. Start OBS Studio.
 5. In **Sources**, click **+ → Kodari Avatar**.
