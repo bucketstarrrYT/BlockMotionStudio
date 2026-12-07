@@ -14,14 +14,7 @@ target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE OBS::libobs user32)
 target_compile_features(${CMAKE_PROJECT_NAME} PRIVATE cxx_std_17)
 set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES PREFIX "" OUTPUT_NAME "${_name}")
 
-# OBS 33+ plugin layout: <ProgramData>/obs-studio/plugins/<plugin>/<plugin>.dll
-# with assets in the adjacent data directory (no legacy bin/64bit nesting).
-install(TARGETS ${CMAKE_PROJECT_NAME}
-  RUNTIME DESTINATION "${_name}"
-  LIBRARY DESTINATION "${_name}"
-)
-# Compatibility layout for OBS versions that still scan the ProgramData
-# bin/64bit subfolder. Current OBS releases prefer the root DLL above.
+# OBS plugin package layout: DLL in bin/64bit, shared assets in data/.
 install(TARGETS ${CMAKE_PROJECT_NAME}
   RUNTIME DESTINATION "${_name}/bin/64bit"
   LIBRARY DESTINATION "${_name}/bin/64bit"
