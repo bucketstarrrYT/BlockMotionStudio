@@ -1,15 +1,16 @@
 name: Build Kodari Avatar OBS Plugin
+# Rebuilt after pinning the OBS SDK dependency manifest.
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/kodari-avatar-obs.yml"
   pull_request:
     paths:
       - "native-obs-plugin/**"
       - ".github/workflows/kodari-avatar-obs.yml"
-  push:
-    paths:
-      - "native-obs-plugin/**"
-      - ".github/workflows/kodari-avatar-obs.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -19,8 +20,10 @@ jobs:
     name: Build Windows x64 OBS plugin
     runs-on: windows-2022
     steps:
-      - name: Checkout BlockMotion Studio repository
+      - name: Checkout Kodari native plugin branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || 'kodari-native-obs' }}
 
       - name: Checkout official OBS plugin template
         uses: actions/checkout@v4
@@ -35,7 +38,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Pillow for avatar pose generation
+      - name: Install Pillow for transparent avatar asset generation
         shell: pwsh
         run: python -m pip install --disable-pip-version-check Pillow
 
