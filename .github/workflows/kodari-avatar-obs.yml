@@ -1,4 +1,5 @@
 name: Build Kodari Avatar OBS Plugin
+# Rebuilt after pinning the OBS SDK dependency manifest.
 
 on:
   push:
