@@ -2,6 +2,10 @@ name: Build Kodari Avatar OBS Plugin
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "native-obs-plugin/**"
+      - ".github/workflows/kodari-avatar-obs.yml"
   push:
     paths:
       - "native-obs-plugin/**"
