@@ -3,7 +3,7 @@ setlocal
 set "SOURCE=%~dp0kodari-avatar"
 set "DEST=%ProgramData%\obs-studio\plugins\kodari-avatar"
 
-if not exist "%SOURCE%\kodari-avatar.dll" (
+if not exist "%SOURCE%\bin\64bit\kodari-avatar.dll" (
   echo ERROR: kodari-avatar.dll was not found.
   echo Extract the full release ZIP before running this installer.
   pause
