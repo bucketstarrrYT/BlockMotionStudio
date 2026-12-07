@@ -33,6 +33,10 @@ For portable OBS, copy the `kodari-avatar` folder into the `plugins` folder besi
 
 ## Build from source
 
+The Windows x64 build is produced by GitHub Actions from the PR workflow and packaged with an installer script.
+
+
+
 The repository includes a GitHub Actions workflow. It checks out the official OBS plugin template, builds the plugin with the OBS SDK on a Windows x64 runner, generates the transparent pose assets, and uploads a ready-to-install ZIP artifact.
 
 The code is built against the OBS Plugin Template dependency manifest (OBS 31.1.1 SDK). It uses the stable libobs module/source/graphics APIs and Windows low-level keyboard/mouse hooks.
