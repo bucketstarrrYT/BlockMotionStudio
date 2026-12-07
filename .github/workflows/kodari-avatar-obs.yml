@@ -44,7 +44,7 @@ jobs:
           Copy-Item "$project\buildspec.json" "$template\buildspec.json" -Force
           Copy-Item "$project\src\plugin-main.cpp" "$template\src\plugin-main.cpp" -Force
           if (Test-Path "$template\data") { Remove-Item "$template\data" -Recurse -Force }
-          Copy-Item "$project\data" "$template\data" -Recurse -Force
+          New-Item -ItemType Directory -Path "$template\data\assets" -Force | Out-Null
           python "$project\scripts\generate_assets.py" "$template\data\assets"
 
       - name: Build and install plugin into staging directory
