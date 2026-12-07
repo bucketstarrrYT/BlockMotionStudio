@@ -1,0 +1,76 @@
+name: Build Kodari Avatar OBS Plugin
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "native-obs-plugin/**"
+      - ".github/workflows/kodari-avatar-obs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    name: Build Windows x64 OBS plugin
+    runs-on: windows-2022
+    steps:
+      - name: Checkout BlockMotion Studio repository
+        uses: actions/checkout@v4
+
+      - name: Checkout official OBS plugin template
+        uses: actions/checkout@v4
+        with:
+          repository: obsproject/obs-plugintemplate
+          ref: master
+          path: _obs_template
+          submodules: recursive
+
+      - name: Set up Python for transparent pose assets
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow for avatar pose generation
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check Pillow
+
+      - name: Stage Kodari source into the OBS template
+        shell: pwsh
+        run: |
+          $project = "${{ github.workspace }}\native-obs-plugin"
+          $template = "${{ github.workspace }}\_obs_template"
+          Copy-Item "$project\CMakeLists.txt" "$template\CMakeLists.txt" -Force
+          Copy-Item "$project\buildspec.json" "$template\buildspec.json" -Force
+          Copy-Item "$project\src\plugin-main.cpp" "$template\src\plugin-main.cpp" -Force
+          if (Test-Path "$template\data") { Remove-Item "$template\data" -Recurse -Force }
+          Copy-Item "$project\data" "$template\data" -Recurse -Force
+          python "$project\scripts\generate_assets.py" "$template\data\assets"
+
+      - name: Build and install plugin into staging directory
+        shell: pwsh
+        run: |
+          Set-Location "${{ github.workspace }}\_obs_template"
+          .\.github\scripts\Build-Windows.ps1 -Target x64 -Configuration Release
+
+      - name: Assemble installable ZIP
+        shell: pwsh
+        run: |
+          $stage = "${{ github.workspace }}\_obs_template\release\Release\kodari-avatar"
+          $package = "${{ github.workspace }}\KodariAvatar-OBS-Windows-x64"
+          if (!(Test-Path "$stage\kodari-avatar.dll")) {
+            throw "Build output is missing kodari-avatar.dll."
+          }
+          New-Item -ItemType Directory -Path $package -Force | Out-Null
+          Copy-Item $stage $package -Recurse -Force
+          Copy-Item "${{ github.workspace }}\native-obs-plugin\install.bat" $package -Force
+          Copy-Item "${{ github.workspace }}\native-obs-plugin\README.md" "$package\README.txt" -Force
+          Compress-Archive -Path "$package\*" -DestinationPath "${{ github.workspace }}\KodariAvatar-OBS-Windows-x64.zip" -Force
+
+      - name: Upload ready-to-install plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: KodariAvatar-OBS-Windows-x64
+          path: KodariAvatar-OBS-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
