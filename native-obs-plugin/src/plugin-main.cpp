@@ -19,7 +19,7 @@ constexpr uint32_t BASE_W=440, BASE_H=540;
 enum Pose : size_t { Idle=0, Left, LeftAlt, Right, RightAlt, Both, Mouse };
 constexpr std::array<const char*,7> files={"assets/idle.png","assets/left.png","assets/left_alt.png","assets/right.png","assets/right_alt.png","assets/both.png","assets/mouse.png"};
 std::atomic<uint64_t> leftUntil{0}, rightUntil{0}, bothUntil{0}, mouseUntil{0};
-std::atomic<bool> stopHooks{false};
+std::atomic<bool> stopHookLoop{false};
 std::atomic<DWORD> hookThreadId{0};
 HHOOK keyboardHook=nullptr, mouseHook=nullptr;
 std::thread hookThread;
@@ -65,7 +65,7 @@ void hookLoop(){
  mouseHook=SetWindowsHookExW(WH_MOUSE_LL,mouseProc,module,0);
  if(!keyboardHook||!mouseHook) blog(LOG_WARNING,"Kodari Avatar: input hook setup failed (keyboard=%d mouse=%d error=%lu)",keyboardHook!=nullptr,mouseHook!=nullptr,GetLastError());
  else blog(LOG_INFO,"Kodari Avatar: global input activity hooks active; typed text is not captured.");
- while(!stopHooks.load()&&GetMessageW(&m,nullptr,0,0)>0){TranslateMessage(&m);DispatchMessageW(&m);}
+ while(!stopHookLoop.load()&&GetMessageW(&m,nullptr,0,0)>0){TranslateMessage(&m);DispatchMessageW(&m);}
  if(keyboardHook){UnhookWindowsHookEx(keyboardHook);keyboardHook=nullptr;}
  if(mouseHook){UnhookWindowsHookEx(mouseHook);mouseHook=nullptr;}
  hookThreadId=0;
@@ -73,7 +73,7 @@ void hookLoop(){
 void startHooks(){
  std::lock_guard<std::mutex> lock(lifecycleMutex);
  if(hookThread.joinable()) return;
- stopHooks=false;
+ stopHookLoop=false;
  try{hookThread=std::thread(hookLoop);}catch(const std::exception&e){blog(LOG_WARNING,"Kodari Avatar: hook thread failed: %s",e.what());return;}
  std::unique_lock<std::mutex> ready(readyMutex);
  readyCv.wait_for(ready,std::chrono::seconds(3),[]{return hookThreadId.load()!=0;});
@@ -81,7 +81,7 @@ void startHooks(){
 void stopHooks(){
  std::lock_guard<std::mutex> lock(lifecycleMutex);
  if(!hookThread.joinable())return;
- stopHooks=true;DWORD id=hookThreadId.load();if(id)PostThreadMessageW(id,WM_QUIT,0,0);hookThread.join();
+ stopHookLoop=true;DWORD id=hookThreadId.load();if(id)PostThreadMessageW(id,WM_QUIT,0,0);hookThread.join();
 }
 Pose getPose(){
  uint64_t n=nowMs();if(mouseUntil.load()>n)return Mouse;
