@@ -58,8 +58,8 @@ jobs:
         run: |
           $stage = "${{ github.workspace }}\_obs_template\release\Release\kodari-avatar"
           $package = "${{ github.workspace }}\KodariAvatar-OBS-Windows-x64"
-          if (!(Test-Path "$stage\kodari-avatar.dll")) {
-            throw "Build output is missing kodari-avatar.dll."
+          if (!(Test-Path "$stage\bin\64bit\kodari-avatar.dll")) {
+            throw "Build output is missing bin\64bit\kodari-avatar.dll."
           }
           New-Item -ItemType Directory -Path $package -Force | Out-Null
           Copy-Item $stage $package -Recurse -Force
